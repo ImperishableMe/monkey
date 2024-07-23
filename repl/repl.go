@@ -3,6 +3,8 @@ package repl
 import (
 	"bufio"
 	"fmt"
+	"github.com/ImperishableMe/Moneky/evaluator"
+	"github.com/ImperishableMe/Moneky/object"
 	"github.com/ImperishableMe/Moneky/parser"
 	"io"
 
@@ -13,6 +15,7 @@ const PROMPT = ">> "
 
 func Start(in io.Reader, out io.Writer) {
 	scanner := bufio.NewScanner(in)
+	env := object.NewEnvironment(nil)
 
 	for {
 		_, err := fmt.Fprintf(out, PROMPT)
@@ -32,8 +35,11 @@ func Start(in io.Reader, out io.Writer) {
 			printParserErrors(out, p.Errors())
 			continue
 		}
-		io.WriteString(out, program.String())
-		io.WriteString(out, "\n")
+		evaluated := evaluator.Eval(program, env)
+		if evaluated != nil {
+			io.WriteString(out, evaluated.Inspect())
+			io.WriteString(out, "\n")
+		}
 	}
 }
 

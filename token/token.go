@@ -16,6 +16,7 @@ const (
 	INT   = "INT"   // 123, 1231
 
 	// Operators
+
 	ASSIGN   = "="
 	PLUS     = "+"
 	MINUS    = "-"
@@ -37,6 +38,7 @@ const (
 	RBRACE = "}"
 
 	// Keywords
+
 	FUNCTION = "FUNCTION"
 	LET      = "LET"
 	TRUE     = "TRUE"
@@ -44,6 +46,10 @@ const (
 	IF       = "IF"
 	ELSE     = "ELSE"
 	RETURN   = "RETURN"
+
+	// Object Type
+
+	STRING = "STRING"
 )
 
 var keywords = map[string]TokenType{

@@ -89,6 +89,10 @@ func (l *Lexer) NextToken() token.Token {
 	case '>':
 		tok = newToken(token.GT, l.ch)
 
+	case '"':
+		tok.Type = token.STRING
+		tok.Literal = l.readString()
+
 	case '!':
 		if l.peekChar() == '=' {
 			ch := l.ch
@@ -132,6 +136,17 @@ func (l *Lexer) readNumber() string {
 	pos := l.start
 	for isDigit(l.ch) {
 		l.readChar()
+	}
+	return l.input[pos:l.start]
+}
+
+func (l *Lexer) readString() string {
+	pos := l.start + 1
+	for {
+		l.readChar()
+		if l.ch == '"' || l.ch == 0 {
+			break
+		}
 	}
 	return l.input[pos:l.start]
 }

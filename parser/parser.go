@@ -163,6 +163,7 @@ func (p *Parser) parseExpressionStatement() *ast.ExpressionStatement {
 }
 
 func (p *Parser) parseBlockStatement() *ast.BlockStatement {
+	untrace(trace("parseBlockStatement"))
 	bs := &ast.BlockStatement{
 		Token:      p.curToken,
 		Statements: make([]ast.Statement, 0),
@@ -199,6 +200,7 @@ func (p *Parser) parseExpression(precedence int) ast.Expression {
 }
 
 func (p *Parser) parseIdentifier() ast.Expression {
+	defer untrace(trace(fmt.Sprintf("parseIdentifier %s", p.curToken.Literal)))
 	return &ast.Identifier{
 		Token: p.curToken,
 		Value: p.curToken.Literal,
@@ -286,6 +288,7 @@ func (p *Parser) parseIfExpression() ast.Expression {
 	if !p.expectCurrent(token.RBRACE) {
 		return nil
 	}
+	p.nextToken()
 	if p.curTokenIs(token.ELSE) {
 		if !p.expectPeek(token.LBRACE) {
 			return nil
@@ -300,6 +303,7 @@ func (p *Parser) parseIfExpression() ast.Expression {
 }
 
 func (p *Parser) parseFunctionLiteral() ast.Expression {
+	defer untrace(trace("parseFunctionLiteral"))
 	fn := &ast.FunctionLiteral{
 		Token: p.curToken,
 	}
@@ -318,17 +322,21 @@ func (p *Parser) parseFunctionLiteral() ast.Expression {
 }
 
 func (p *Parser) parseFunctionParameters() []*ast.Identifier {
+	defer untrace(trace("parseFunctionParameters"))
+
 	params := make([]*ast.Identifier, 0)
 	p.nextToken()
 	for !p.curTokenIs(token.RPAREN) {
 		if !p.curTokenIs(token.IDENT) {
-			p.errors = append(p.errors, fmt.Sprintf("expected identifier in function parameters, got %q", p.curToken.Literal))
+			p.errors = append(
+				p.errors, fmt.Sprintf("expected identifier in function parameters, got %q", p.curToken.Literal))
 			return params
 		}
-		params = append(params, &ast.Identifier{
-			Token: p.curToken,
-			Value: p.curToken.Literal,
-		})
+		params = append(
+			params, &ast.Identifier{
+				Token: p.curToken,
+				Value: p.curToken.Literal,
+			})
 		p.nextToken()
 		switch p.curToken.Type {
 		case token.COMMA:
@@ -348,6 +356,7 @@ func (p *Parser) parseFunctionParameters() []*ast.Identifier {
 }
 
 func (p *Parser) parseCallExpression(left ast.Expression) ast.Expression {
+	defer untrace(trace("parseCallExpression"))
 	ce := &ast.CallExpression{
 		Token:    p.curToken,
 		Function: left,

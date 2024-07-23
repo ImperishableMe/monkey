@@ -82,8 +82,10 @@ func (e *BlockStatement) TokenLiteral() string {
 func (e *BlockStatement) statementNode() {}
 func (e *BlockStatement) String() string {
 	var out strings.Builder
+	out.WriteString("{")
 	for _, s := range e.Statements {
 		out.WriteString(s.String())
 	}
+	out.WriteString("}")
 	return out.String()
 }

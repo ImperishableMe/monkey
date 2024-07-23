@@ -30,7 +30,6 @@ func (p *Parser) expectCurrent(tokType token.TokenType) bool {
 		p.errors = append(p.errors, msg)
 		return false
 	}
-	p.nextToken()
 	return true
 }
 
