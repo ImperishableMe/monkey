@@ -108,11 +108,13 @@ func evalProgram(statements []ast.Statement, env *object.Environment) object.Obj
 }
 
 func evalIdentifier(ident *ast.Identifier, env *object.Environment) object.Object {
-	value, ok := env.Get(ident.Value)
-	if !ok {
-		return newError("identifier not found: %s", ident.Value)
+	if value, ok := env.Get(ident.Value); ok {
+		return value
 	}
-	return value
+	if builtin, ok := builtins[ident.Value]; ok {
+		return builtin
+	}
+	return newError("identifier not found: %s", ident.Value)
 }
 
 func evalBlockStatement(block *ast.BlockStatement, env *object.Environment) object.Object {
@@ -238,19 +240,22 @@ func evalStringInfixExpression(operator string, left, right object.Object) objec
 }
 
 func applyFunction(fnObj object.Object, args []object.Object) object.Object {
-	fn, ok := fnObj.(*object.Function)
-	if !ok {
+	switch fnObj := fnObj.(type) {
+	case *object.Function:
+		newEnv := object.NewEnvironment(fnObj.Env)
+		if len(fnObj.Parameters) != len(args) {
+			return newError("function parameters mismatch: %s %s %s", fnObj.Type(), fnObj.Parameters, args)
+		}
+		// TODO: Maybe check for arg type with Param type too?
+		for i, param := range fnObj.Parameters {
+			newEnv.Set(param.Value, args[i])
+		}
+		return unwrapReturnValue(Eval(fnObj.Body, newEnv))
+	case *object.Builtin:
+		return fnObj.Fn(args...)
+	default:
 		return newError("not a fnObj: %s", fnObj.Type())
 	}
-	newEnv := object.NewEnvironment(fn.Env)
-	if len(fn.Parameters) != len(args) {
-		return newError("function parameters mismatch: %s %s %s", fnObj.Type(), fn.Parameters, args)
-	}
-	// TODO: Maybe check for arg type with Param type too?
-	for i, param := range fn.Parameters {
-		newEnv.Set(param.Value, args[i])
-	}
-	return unwrapReturnValue(Eval(fn.Body, newEnv))
 }
 
 func unwrapReturnValue(val object.Object) object.Object {
