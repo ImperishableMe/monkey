@@ -161,6 +161,7 @@ func TestErrorHandling(t *testing.T) {
 		{"5 + true; 5;", "type mismatch: INTEGER + BOOLEAN"},
 		{"-true", "unknown operator: -BOOLEAN"},
 		{"true + false", "unknown operator: BOOLEAN + BOOLEAN"},
+		{`"Hello" - "World"`, "unknown operator: STRING - STRING"},
 		{"5; true + false; 5", "unknown operator: BOOLEAN + BOOLEAN"},
 		{"if (10 > 1) { true + false; }", "unknown operator: BOOLEAN + BOOLEAN"},
 		{
@@ -275,6 +276,30 @@ func TestClosures(t *testing.T) {
 	addTwo(2)
 	`
 	testIntegerObject(t, testEval(input), 4)
+}
+
+func TestStringLiteral(t *testing.T) {
+	tests := []struct {
+		input    string
+		expected string
+	}{
+		{`"Hello World!"`, "Hello World!"},
+		{`"Hello" + " " + "World!"`, "Hello World!"},
+	}
+	for _, tt := range tests {
+		tt := tt
+		t.Run(
+			tt.input, func(t *testing.T) {
+				evaluated := testEval(tt.input)
+				str, ok := evaluated.(*object.String)
+				if !ok {
+					t.Fatalf("object is not String. got=%T (%+v)", evaluated, evaluated)
+				}
+				if str.Value != tt.expected {
+					t.Fatalf("string has wrong value. got=%q, expected=%q", str.Value, tt.expected)
+				}
+			})
+	}
 }
 
 func testEval(input string) object.Object {
