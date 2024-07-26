@@ -17,6 +17,7 @@ const (
 	FUNCTION_OBJ     = "FUNCTION"
 	STRING_OBJ       = "STRING"
 	BUILTIN_OBJ      = "BUILTIN"
+	ARRAY_OBJ        = "ARRAY"
 )
 
 type Object interface {
@@ -90,6 +91,24 @@ type String struct {
 
 func (s *String) Type() Type      { return STRING_OBJ }
 func (s *String) Inspect() string { return s.Value }
+
+type Array struct {
+	Elements []Object
+}
+
+func (ao *Array) Type() Type { return ARRAY_OBJ }
+func (ao *Array) Inspect() string {
+	var out strings.Builder
+
+	elements := make([]string, len(ao.Elements))
+	for i, e := range ao.Elements {
+		elements[i] = e.Inspect()
+	}
+	out.WriteString("[")
+	out.WriteString(strings.Join(elements, ", "))
+	out.WriteString("]")
+	return out.String()
+}
 
 type BuiltinFunction func(args ...Object) Object
 type Builtin struct {

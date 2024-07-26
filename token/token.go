@@ -12,6 +12,7 @@ const (
 	EOF     = "EOF"
 
 	// Identifies + literals
+
 	IDENT = "IDENT" // variables (x, y, foo, bar)
 	INT   = "INT"   // 123, 1231
 
@@ -29,13 +30,17 @@ const (
 	NOT_EQ   = "!="
 
 	// Delimeters
+
 	COMMA     = ","
+	COLON     = ":"
 	SEMICOLON = ";"
 
-	LPAREN = "("
-	RPAREN = ")"
-	LBRACE = "{"
-	RBRACE = "}"
+	LPAREN   = "("
+	RPAREN   = ")"
+	LBRACE   = "{"
+	RBRACE   = "}"
+	LBRACKET = "["
+	RBRACKET = "]"
 
 	// Keywords
 
