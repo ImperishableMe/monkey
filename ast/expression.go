@@ -176,6 +176,25 @@ func (f *FunctionLiteral) String() string {
 
 func (f *FunctionLiteral) expressionNode() {}
 
+type HashLiteral struct {
+	Token token.Token
+	Pairs map[Expression]Expression
+}
+
+func (h *HashLiteral) TokenLiteral() string { return h.Token.Literal }
+func (h *HashLiteral) String() string {
+	var out strings.Builder
+	pairs := make([]string, 0)
+	for key, value := range h.Pairs {
+		pairs = append(pairs, key.String()+":"+value.String())
+	}
+	out.WriteString("{")
+	out.WriteString(strings.Join(pairs, ", "))
+	out.WriteString("}")
+	return out.String()
+}
+func (h *HashLiteral) expressionNode() {}
+
 type CallExpression struct {
 	Token     token.Token // The `(` token
 	Function  Expression  // Identifier or FunctionLiteral only
